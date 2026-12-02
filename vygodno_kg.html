@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vygodno_kg</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        // Конфигурация Tailwind CSS с поддержкой тёмной темы по классу 'dark'
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Энергичный "СДВГшный" стиль: плавные переходы и чёткий отклик без лишней нагрузки */
+        html {
+            scroll-behavior: smooth;
+        }
+        .pop-card {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .pop-card:hover {
+            transform: translateY(-2px);
+        }
+        .tactile-btn {
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+        .tactile-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .quick-in {
+            animation: quickIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes quickIn {
+            from { opacity: 0; transform: translate3d(0, 6px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .pop-card, .tactile-btn, .quick-in {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased bg-[#FFFDF5] text-slate-900 dark:bg-[#0B0E17] dark:text-slate-100 transition-colors duration-200 selection:bg-amber-300 selection:text-slate-950">
+
+    <!-- Верхняя панель навигации -->
+    <header class="sticky top-0 z-30 border-b-2 border-slate-900/10 dark:border-white/10 bg-white/95 dark:bg-[#121726]/95 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
+            <!-- Логотип -->
+            <button type="button" onclick="openMainShop()" class="tactile-btn flex items-center gap-2 text-left">
+                <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-fuchsia-600 via-rose-500 to-amber-400 text-white font-black text-xs flex items-center justify-center shadow-sm tracking-tight">
+                    VG
+                </span>
+                <span class="font-black text-lg sm:text-xl tracking-tight">
+                    Vygodno<span class="text-fuchsia-600 dark:text-amber-400">_kg</span>
+                </span>
+            </button>
+
+            <!-- Кнопки управления в шапке -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Настройки доступны всегда -->
+                <button type="button" id="settingsToggleBtn" onclick="toggleSettingsView()"
+                        class="tactile-btn px-3.5 py-2 rounded-2xl text-xs font-black border border-fuchsia-400/40 dark:border-amber-300/35 bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-400 text-white shadow-sm shadow-fuchsia-600/20 hover:brightness-105 flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-lg bg-white/20 flex items-center justify-center text-[11px] leading-none">⚙️</span>
+                    <span id="settingsBtnLabel">Настройки</span>
+                </button>
+
+                <!-- Блок авторизованного пользователя -->
+                <div id="topUserControls" class="hidden items-center gap-1.5 sm:gap-2">
+                    <span id="currentUserChip" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 truncate max-w-[110px] sm:max-w-[160px]"></span>
+                    <button type="button" id="adminPanelBtn" onclick="toggleAdminView()"
+                            class="hidden tactile-btn px-3 py-2 rounded-xl text-xs font-black bg-violet-600 hover:bg-violet-500 text-white">
+                        Админ-панель
+                    </button>
+                    <button type="button" id="logoutBtn" onclick="logoutUser()"
+                            class="tactile-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-100 hover:bg-rose-200 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-800 dark:text-rose-200">
+                        Выйти
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер экранов -->
+    <main class="max-w-4xl mx-auto px-3.5 sm:px-5 py-5 sm:py-8">
+        <!-- ЭКРАН НАСТРОЕК (ЯЗЫК RU / KY И ТЕМА СВЕТЛАЯ / ТЁМНАЯ / КАК НА УСТРОЙСТВЕ) -->
+        <section id="settingsScreen" class="hidden quick-in">
+            <div class="pop-card rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-white via-amber-50/40 to-fuchsia-50/40 dark:from-[#151B2E] dark:via-[#141A2B] dark:to-[#1B1630] border-2 border-slate-900/10 dark:border-white/10 shadow-2xl">
+                <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-rose-400 to-fuchsia-600 text-slate-950 font-black text-lg flex items-center justify-center shadow-sm">
+                            ⚙️
+                        </span>
+                        <div>
+                            <span id="settingsTag" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-900 text-amber-300 dark:bg-amber-400 dark:text-slate-950 mb-0.5">
+                                Настройки
+                            </span>
+                            <h2 id="settingsTitle" class="text-xl sm:text-2xl font-black tracking-tight">Настройки интерфейса</h2>
+                        </div>
+                    </div>
+                    <button type="button" id="settingsBackBtn" onclick="toggleSettingsView()"
+                            class="tactile-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-950 shadow-sm">
+                        Назад
+                    </button>
+                </div>
+
+                <!-- Карточка выбора языка -->
+                <div class="mb-5 p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div id="langLabel" class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            Язык сайта
+                        </div>
+                        <span id="langActiveBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-500/20 dark:text-fuchsia-200">
+                            RU
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-950/80">
+                        <button type="button" id="langBtnRu" onclick="setLanguage('ru')"
+                                class="tactile-btn px-3.5 py-3 rounded-xl border-2 text-left transition">
+                            <div class="font-black text-sm">🇷🇺 Русский</div>
+                            <div id="langRuSub" class="text-[11px] opacity-75 mt-0.5">Русский интерфейс</div>
+                        </button>
+                        <button type="button" id="langBtnKy" onclick="setLanguage('ky')"
+                                class="tactile-btn px-3.5 py-3 rounded-xl border-2 text-left transition">
+                            <div class="font-black text-sm">🇰🇬 Кыргызча</div>
+                            <div id="langKySub" class="text-[11px] opacity-75 mt-0.5">Кыргыз интерфейси</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Карточка выбора стиля сайта (темы) -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div id="themeLabel" class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            Стиль сайта (тема)
+                        </div>
+                        <span id="themeActiveBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200">
+                            AUTO
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" id="themeBtnSystem" onclick="setThemePreference('system')"
+                                class="tactile-btn p-3.5 rounded-2xl border-2 text-left transition">
+                            <div class="font-black text-sm">📱 Как на устройстве</div>
+                            <div id="themeSystemDesc" class="text-[11px] opacity-75 mt-0.5">Авто-тема системы</div>
+                        </button>
+                        <button type="button" id="themeBtnLight" onclick="setThemePreference('light')"
+                                class="tactile-btn p-3.5 rounded-2xl border-2 text-left transition">
+                            <div class="font-black text-sm">☀️ Светлая</div>
+                            <div id="themeLightDesc" class="text-[11px] opacity-75 mt-0.5">Яркий дневной вид</div>
+                        </button>
+                        <button type="button" id="themeBtnDark" onclick="setThemePreference('dark')"
+                                class="tactile-btn p-3.5 rounded-2xl border-2 text-left transition">
+                            <div class="font-black text-sm">🌙 Тёмная</div>
+                            <div id="themeDarkDesc" class="text-[11px] opacity-75 mt-0.5">Контрастный ночной вид</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭТАП 1: ВХОД И РЕГИСТРАЦИЯ -->
+        <section id="authScreen" class="max-w-md mx-auto quick-in">
+            <div class="pop-card rounded-3xl p-6 sm:p-8 bg-white dark:bg-[#141A2B] border-2 border-slate-900/10 dark:border-white/10 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span id="authBadge" class="px-3 py-1 rounded-full text-xs font-black bg-lime-300 text-slate-950">
+                        ⚡ Быстрый старт
+                    </span>
+                    <span class="text-xs font-bold text-fuchsia-600 dark:text-amber-400">Vygodno_kg</span>
+                </div>
+
+                <h1 id="authHeading" class="text-2xl sm:text-3xl font-black tracking-tight mb-1.5">
+                    Вход или регистрация
+                </h1>
+                <p id="authSubheading" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">
+                    Войдите в аккаунт или создайте новый, чтобы открыть прайс-лист и оформить заказ.
+                </p>
+
+                <!-- Переключатель Вход / Регистрация -->
+                <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 mb-5">
+                    <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+                            class="tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs">
+                        Вход
+                    </button>
+                    <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+                            class="tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400">
+                        Регистрация
+                    </button>
+                </div>
+
+                <!-- Оповещения валидации -->
+                <div id="authAlert" class="hidden mb-4 p-3.5 rounded-2xl text-xs font-bold border"></div>
+
+                <!-- Форма входа -->
+                <form id="loginForm" class="space-y-4" novalidate>
+                    <div>
+                        <label id="loginIdLabel" for="loginIdInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5">
+                            Логин (номер телефона или имя)
+                        </label>
+                        <input type="text" id="loginIdInput" autocomplete="username" required
+                               placeholder="Введите номер или имя"
+                               class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                    </div>
+
+                    <div>
+                        <label id="loginPassLabel" for="loginPassInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5">
+                            Пароль
+                        </label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="loginPassInput" autocomplete="current-password" required
+                                   placeholder="Введите пароль"
+                                   class="w-full pl-4 pr-12 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                            <button type="button" id="toggleLoginPassBtn" onclick="togglePasswordVisibility('loginPassInput', 'toggleLoginPassBtn')"
+                                    aria-label="Показать или скрыть пароль"
+                                    aria-pressed="false"
+                                    class="tactile-btn absolute right-2 w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800">
+                                <svg id="toggleLoginPassBtn-eye" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg id="toggleLoginPassBtn-eye-off" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="loginSubmitBtn"
+                            class="tactile-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-rose-500 hover:from-fuchsia-500 hover:to-rose-400 text-white font-black text-sm shadow-lg shadow-fuchsia-600/25">
+                        Войти в аккаунт
+                    </button>
+                </form>
+
+                <!-- Форма регистрации -->
+                <form id="registerForm" class="hidden space-y-4" novalidate>
+                    <div>
+                        <label id="regNameLabel" for="regNameInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5">
+                            Имя
+                        </label>
+                        <input type="text" id="regNameInput" required
+                               placeholder="Ваше имя"
+                               class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                    </div>
+
+                    <div>
+                        <label id="regPhoneLabel" for="regPhoneInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5">
+                            Номер телефона (логин)
+                        </label>
+                        <input type="text" id="regPhoneInput" required
+                               placeholder="05XX XXX XXX"
+                               class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                    </div>
+
+                    <div>
+                        <label id="regPassLabel" for="regPassInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5">
+                            Пароль
+                        </label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="regPassInput" required
+                                   placeholder="Придумайте пароль"
+                                   class="w-full pl-4 pr-12 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                            <button type="button" id="toggleRegPassBtn" onclick="togglePasswordVisibility('regPassInput', 'toggleRegPassBtn')"
+                                    aria-label="Показать или скрыть пароль"
+                                    aria-pressed="false"
+                                    class="tactile-btn absolute right-2 w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800">
+                                <svg id="toggleRegPassBtn-eye" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg id="toggleRegPassBtn-eye-off" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="registerSubmitBtn"
+                            class="tactile-btn w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-black text-sm shadow-lg">
+                        Создать аккаунт
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ЭТАПЫ 2-4: ПРАЙС-ЛИСТ, СЧЁТЧИКИ, БЛАНК ОПИСАНИЯ И ПЕРЕХОД В TELEGRAM -->
+        <section id="shopScreen" class="hidden space-y-5 quick-in">
+
+            <!-- Ответы администратора в кабинете текущего пользователя -->
+            <div id="userRepliesBox" class="hidden pop-card rounded-3xl p-5 bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400/70">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="repliesTitle" class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-300">
+                        💬 Ответы по вашему аккаунту
+                    </span>
+                    <span id="repliesCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white">0</span>
+                </div>
+                <div id="userRepliesList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Карточка прайс-листа -->
+            <div class="pop-card rounded-3xl p-5 sm:p-7 bg-white dark:bg-[#141A2B] border-2 border-slate-900/10 dark:border-white/10 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/80 dark:border-slate-800">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="priceTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-300 text-slate-950">
+                                ⚡ ПРАЙС-ЛИСТ
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300">
+                                @Vygodnooo
+                            </span>
+                        </div>
+                        <h1 id="shopTitle" class="text-xl sm:text-2xl font-black tracking-tight">Выберите позиции и количество</h1>
+                    </div>
+
+                    <button type="button" id="resetQtyBtn" onclick="resetAllQuantities()"
+                            class="tactile-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+                        Сбросить
+                    </button>
+                </div>
+
+                <!-- Позиции прайс-листа со счётчиками + / - -->
+                <div id="priceItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <!-- Блок промокода (-25 сом за каждую оценку по коду «Ясмина») -->
+                <div class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-50/90 via-rose-50/70 to-fuchsia-50/80 dark:from-slate-900/90 dark:via-[#1A162E]/90 dark:to-slate-900/90 border-2 border-amber-300/70 dark:border-amber-400/25">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <label id="promoInputLabel" for="promoCodeInput" class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                            Промокод
+                        </label>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <input type="text" id="promoCodeInput" oninput="handlePromoCodeInput()"
+                                   placeholder="Введите промокод"
+                                   class="flex-1 sm:w-52 px-3.5 py-2 rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm font-extrabold focus:outline-none focus:border-fuchsia-500">
+                            <button type="button" id="promoClearBtn" onclick="clearPromoCode()"
+                                    class="hidden tactile-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+                                ×
+                            </button>
+                        </div>
+                    </div>
+                    <p id="promoStatusText" class="mt-2 text-xs font-bold text-slate-500 dark:text-slate-400"></p>
+                </div>
+
+                <!-- Итог и кнопка «Заказать» -->
+                <div class="mt-5 pt-5 border-t-2 border-dashed border-slate-200 dark:border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                            <span id="selectedLabel" class="font-extrabold text-slate-900 dark:text-white">Выбрано:</span>
+                            <span id="selectedSummaryText" class="ml-1">ничего не выбрано</span>
+                            <span id="discountSummaryBadge" class="hidden ml-2 px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"></span>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                            <span id="totalLabel">Итого:</span>
+                            <span id="totalAmountValue" class="text-fuchsia-600 dark:text-amber-400">0</span>
+                            <span id="somLabel" class="text-base font-extrabold">сом</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="orderActionBtn" onclick="openOrderBlankStep()" disabled
+                            class="tactile-btn w-full py-4 px-6 rounded-2xl font-black text-sm sm:text-base transition bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 hover:brightness-105 text-white shadow-lg shadow-fuchsia-600/20 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 dark:disabled:from-slate-800 dark:disabled:to-slate-800 dark:disabled:text-slate-600 disabled:shadow-none cursor-pointer disabled:cursor-not-allowed">
+                        Заказать
+                    </button>
+                </div>
+
+                <!-- БЛАНК ОПИСАНИЯ ЗАКАЗА -->
+                <div id="orderBlankSection" class="hidden mt-6 pt-6 border-t-2 border-slate-200 dark:border-slate-800 space-y-5 quick-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 id="blankTitle" class="text-base sm:text-lg font-black">
+                            📋 Бланк заказа
+                        </h2>
+                        <span id="blankRequiredBadge" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200">
+                            Предмет, дата и «вместо...»
+                        </span>
+                    </div>
+
+                    <!-- Быстрые примеры -->
+                    <div>
+                        <div id="quickPresetsLabel" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+                            Быстрые примеры
+                        </div>
+                        <div id="quickPresetsContainer" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Строка 1: Все школьные предметы + Красивенький кастомный календарик -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <!-- Выбор предмета -->
+                        <div class="lg:col-span-5">
+                            <label id="subjectSelectLabel" for="subjectSelect" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                                Предмет *
+                            </label>
+                            <select id="subjectSelect" onchange="syncTelegramOrderLink()"
+                                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold focus:outline-none focus:border-fuchsia-500">
+                            </select>
+                        </div>
+
+                        <!-- Интерактивный календарь-виджет -->
+                        <div class="lg:col-span-7">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label id="dateInputLabel" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    Дата (календарь) *
+                                </label>
+                                <span id="selectedDatePill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-500/20 dark:text-fuchsia-200">
+                                    —
+                                </span>
+                            </div>
+
+                            <div class="rounded-3xl p-4 bg-gradient-to-br from-slate-50 to-amber-50/50 dark:from-slate-900/90 dark:to-[#181E34] border-2 border-slate-200/90 dark:border-slate-800 shadow-sm">
+                                <!-- Шапка календаря: переключение месяца назад/вперёд -->
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <button type="button" id="calPrevMonthBtn" onclick="shiftCalendarMonth(-1)"
+                                            aria-label="Предыдущий месяц"
+                                            class="tactile-btn w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-sm flex items-center justify-center hover:border-fuchsia-400">
+                                        ‹
+                                    </button>
+                                    <div id="calendarMonthYearTitle" class="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white"></div>
+                                    <button type="button" id="calNextMonthBtn" onclick="shiftCalendarMonth(1)"
+                                            aria-label="Следующий месяц"
+                                            class="tactile-btn w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-sm flex items-center justify-center hover:border-fuchsia-400">
+                                        ›
+                                    </button>
+                                </div>
+
+                                <!-- Заголовки дней недели -->
+                                <div id="calendarWeekdaysRow" class="grid grid-cols-7 gap-1 text-center mb-1.5"></div>
+
+                                <!-- Сетка дней месяца -->
+                                <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Строка 2: Вместо какой оценки / что меняем -->
+                    <div>
+                        <label id="replaceTargetLabel" for="replaceTargetInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                            Вместо какой оценки / что меняем *
+                        </label>
+                        <input type="text" id="replaceTargetInput" oninput="syncTelegramOrderLink()"
+                               placeholder="Например: Вместо 3, Вместо 4, Вместо 2 или Вместо КЖ"
+                               class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:border-fuchsia-500">
+                        <div id="replaceChipsContainer" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    </div>
+
+                    <!-- Строка 3: Дополнительное описание / уточнение (необязательное) -->
+                    <div>
+                        <label id="extraDescLabel" for="orderDescriptionInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                            Уточнение / детали заказа
+                        </label>
+                        <textarea id="orderDescriptionInput" rows="2" oninput="syncTelegramOrderLink()"
+                                  placeholder="Необязательно: например, за контрольную или тему..."
+                                  class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-medium focus:outline-none focus:border-sky-500 resize-y"></textarea>
+                    </div>
+
+                    <!-- Подсказка до заполнения обязательных полей: предмет, дата, строчка «вместо...» -->
+                    <p id="blankRequiredHint" class="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-300/70 rounded-2xl px-4 py-3">
+                        ⚠️ Выберите предмет, дату в календаре и заполните строчку «вместо какой оценки / что меняем» — после этого откроется переход в Telegram @Vygodnooo.
+                    </p>
+
+                    <!-- Кнопка перехода в Telegram с готовым текстом -->
+                    <div id="telegramReadyBlock" class="hidden quick-in">
+                        <a id="telegramGoLink" href="https://t.me/Vygodnooo" target="_blank" rel="noopener noreferrer"
+                           onclick="handleTelegramOrderSubmit()"
+                           class="tactile-btn w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-black text-sm sm:text-base shadow-lg shadow-sky-500/30">
+                            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                            </svg>
+                            <span id="tgGoLabel">Перейти в Telegram @Vygodnooo</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАКРЫТАЯ АДМИН-ПАНЕЛЬ (ВИДНА ТОЛЬКО ПОЛЬЗОВАТЕЛЯМ С РОЛЬЮ ADMIN) -->
+        <section id="adminScreen" class="hidden space-y-5 quick-in">
+            <div class="pop-card rounded-3xl p-5 sm:p-7 bg-white dark:bg-[#141A2B] border-2 border-violet-500/60 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800">
+                    <div>
+                        <span id="adminBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-violet-600 text-white mb-1">
+                            ADMIN ONLY
+                        </span>
+                        <h2 id="adminPanelTitle" class="text-xl sm:text-2xl font-black">Админ-панель Vygodno_kg</h2>
+                    </div>
+                    <button type="button" id="backToShopFromAdminBtn" onclick="toggleAdminView()"
+                            class="tactile-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white dark:bg-white dark:text-slate-950">
+                        К прайс-листу
+                    </button>
+                </div>
+
+                <!-- Показатели активности: заходы, аккаунты, заявки, переходы в ТГ -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="p-3.5 rounded-2xl bg-lime-50 dark:bg-lime-500/10 border border-lime-300/70">
+                        <div id="statVisitsLabel" class="text-[11px] font-extrabold uppercase text-lime-800 dark:text-lime-300">Заходы</div>
+                        <div id="statVisitsCount" class="text-2xl font-black mt-0.5">0</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/60">
+                        <div id="statUsersLabel" class="text-[11px] font-extrabold uppercase text-amber-800 dark:text-amber-300">Аккаунты</div>
+                        <div id="statUsersCount" class="text-2xl font-black mt-0.5">0</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-fuchsia-50 dark:bg-fuchsia-500/10 border border-fuchsia-300/60">
+                        <div id="statOrdersLabel" class="text-[11px] font-extrabold uppercase text-fuchsia-800 dark:text-fuchsia-300">Заявки</div>
+                        <div id="statOrdersCount" class="text-2xl font-black mt-0.5">0</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-300/60">
+                        <div id="statTgLabel" class="text-[11px] font-extrabold uppercase text-sky-800 dark:text-sky-300">Переходы ТГ</div>
+                        <div id="statTgCount" class="text-2xl font-black mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Основная сетка админки -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Список зарегистрированных/вошедших аккаунтов -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <h3 id="usersListHeading" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Аккаунты (нажмите для выбора)
+                        </h3>
+                        <div id="adminUsersList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Карточка выбранного аккаунта + ответ на сайте + выдача прав админа -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div id="selectedUserInspector" class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border-2 border-slate-200 dark:border-slate-800">
+                            <p id="selectUserPrompt" class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                                Нажмите на аккаунт слева, чтобы открыть информацию, заявки, выдать права администратора и ответить прямо на сайте.
+                            </p>
+
+                            <div id="inspectorContent" class="hidden space-y-4">
+                                <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span id="inspUserName" class="text-lg font-black"></span>
+                                            <span id="inspUserRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black"></span>
+                                        </div>
+                                        <div id="inspUserLogin" class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5"></div>
+                                    </div>
+
+                                    <!-- Переключатель прав администратора -->
+                                    <button type="button" id="toggleAdminRoleBtn" onclick="toggleSelectedUserAdminRole()"
+                                            class="tactile-btn px-3 py-2 rounded-xl text-xs font-black transition">
+                                    </button>
+                                </div>
+
+                                <!-- Заявки выбранного пользователя -->
+                                <div>
+                                    <div id="inspOrdersTitle" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                                        Заявки аккаунта
+                                    </div>
+                                    <div id="inspOrdersList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+                                </div>
+
+                                <!-- Форма ответа пользователю прямо на сайте -->
+                                <form id="adminReplyForm" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                                    <label id="replyInputLabel" for="adminReplyInput" class="block text-xs font-black text-slate-800 dark:text-slate-200">
+                                        Ответить пользователю на сайте
+                                    </label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="adminReplyInput" required
+                                               placeholder="Напишите ответ..."
+                                               class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:border-violet-500">
+                                        <button type="submit" id="sendReplyBtn"
+                                                class="tactile-btn px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-black shrink-0">
+                                            Ответить
+                                        </button>
+                                    </div>
+                                    <div id="replySentNotice" class="hidden text-xs font-bold text-emerald-600 dark:text-emerald-400"></div>
+                                </form>
+
+                                <!-- История ответов выбранному пользователю -->
+                                <div id="inspRepliesHistory" class="space-y-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Общий список всех заявок -->
+                <div class="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800">
+                    <h3 id="allOrdersHeading" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        Все заявки
+                    </h3>
+                    <div id="adminAllOrdersList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // КОНСТАНТЫ, ПРАЙС-ЛИСТ, ШКОЛЬНЫЕ ПРЕДМЕТЫ И ПЕРЕВОДЫ (RU / KY)
+        // =========================================================================
+        const TG_BASE_URL = 'https://t.me/Vygodnooo';
+        const ADMIN_LOGIN = '0509575040';
+        const ADMIN_PASS = '123fill321';
+        const ADMIN_DEFAULT_NAME = 'Байэлбек';
+        const PROMO_CODE_YASMINA = 'ясмина';
+        const PROMO_DISCOUNT_PER_GRADE = 25;
+        const GRADE_ITEM_IDS = new Set(['grade5', 'grade4', 'grade3']);
+
+        const STORAGE_KEYS = {
+            LANG: 'vygodno_kg_lang_v2',
+            THEME: 'vygodno_kg_theme_v2',
+            STATE: 'vygodno_kg_state_v2'
+        };
+
+        const PRICE_CATALOG = [
+            { id: 'grade5', price: 150, badge: '★ 5', accent: 'from-emerald-500 to-teal-500', ru: 'Оценка 5', ky: '5 баа' },
+            { id: 'grade4', price: 100, badge: '★ 4', accent: 'from-sky-500 to-indigo-500', ru: 'Оценка 4', ky: '4 баа' },
+            { id: 'grade3', price: 50,  badge: '★ 3', accent: 'from-amber-500 to-orange-500', ru: 'Оценка 3', ky: '3 баа' },
+            { id: 'delGrade', price: 100, badge: '−★', accent: 'from-rose-500 to-pink-600', ru: 'Убрать оценку', ky: 'Бааны алып салуу' },
+            { id: 'delKJ', price: 50, badge: '−КЖ', accent: 'from-violet-600 to-fuchsia-600', ru: 'Убрать КЖ', ky: 'КЖ алып салуу' }
+        ];
+
+        // Полный набор школьных предметов с переводом на русский и кыргызский
+        const SCHOOL_SUBJECTS = [
+            { id: 'math', ru: 'Математика', ky: 'Математика' },
+            { id: 'algebra', ru: 'Алгебра', ky: 'Алгебра' },
+            { id: 'geometry', ru: 'Геометрия', ky: 'Геометрия' },
+            { id: 'russian', ru: 'Русский язык', ky: 'Орус тили' },
+            { id: 'kyrgyz', ru: 'Кыргызский язык', ky: 'Кыргыз тили' },
+            { id: 'english', ru: 'Английский язык', ky: 'Англис тили' },
+            { id: 'history', ru: 'История', ky: 'Тарых' },
+            { id: 'geography', ru: 'География', ky: 'География' },
+            { id: 'biology', ru: 'Биология', ky: 'Биология' },
+            { id: 'physics', ru: 'Физика', ky: 'Физика' },
+            { id: 'chemistry', ru: 'Химия', ky: 'Химия' },
+            { id: 'informatics', ru: 'Информатика', ky: 'Информатика' },
+            { id: 'literature', ru: 'Литература', ky: 'Адабият' },
+            { id: 'social', ru: 'Обществознание', ky: 'Коом таануу' },
+            { id: 'drawing', ru: 'Черчение', ky: 'Чийүү' },
+            { id: 'safety', ru: 'ОБЖ / Основы безопасности', ky: 'ЖККН / Коопсуздук негиздери' },
+            { id: 'achd', ru: 'АЧД (Допризывная подготовка)', ky: 'АЧД (Аскерге чейинки даярдык)' },
+            { id: 'other', ru: 'Другой предмет', ky: 'Башка сабак' }
+        ];
+
+        // Быстрые чипсы-примеры для бланка заказа
+        const QUICK_PRESETS = [
+            {
+                ru: 'География 5',
+                ky: 'География 5',
+                subjectId: 'geography',
+                replaceRu: 'Вместо 3',
+                replaceKy: '3 баанын ордуна',
+                descRu: 'Нужна оценка 5 по географии',
+                descKy: 'Географиядан 5 баа керек',
+                quantities: { grade5: 1 }
+            },
+            {
+                ru: 'Математика 4',
+                ky: 'Математика 4',
+                subjectId: 'math',
+                replaceRu: 'Вместо 2',
+                replaceKy: '2 баанын ордуна',
+                descRu: 'Нужна оценка 4 по математике',
+                descKy: 'Математикадан 4 баа керек',
+                quantities: { grade4: 1 }
+            },
+            {
+                ru: 'Убрать оценку',
+                ky: 'Бааны алып салуу',
+                subjectId: 'algebra',
+                replaceRu: 'Вместо оценки в журнале',
+                replaceKy: 'Журналдагы баанын ордуна',
+                descRu: 'Убрать оценку по предмету',
+                descKy: 'Сабак боюнча бааны алып салуу',
+                quantities: { delGrade: 1 }
+            },
+            {
+                ru: 'Убрать КЖ',
+                ky: 'КЖ алып салуу',
+                subjectId: 'history',
+                replaceRu: 'Вместо КЖ',
+                replaceKy: 'КЖ ордуна',
+                descRu: 'Убрать КЖ по предмету',
+                descKy: 'Сабак боюнча КЖ алып салуу',
+                quantities: { delKJ: 1 }
+            }
+        ];
+
+        const REPLACE_CHIPS = [
+            { ru: 'Вместо 3', ky: '3 баанын ордуна' },
+            { ru: 'Вместо 4', ky: '4 баанын ордуна' },
+            { ru: 'Вместо 2', ky: '2 баанын ордуна' },
+            { ru: 'Вместо КЖ', ky: 'КЖ ордуна' }
+        ];
+
+        const CALENDAR_META = {
+            ru: {
+                months: [
+                    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+                ],
+                weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+            },
+            ky: {
+                months: [
+                    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+                ],
+                weekdays: ['Дш', 'Шш', 'Шр', 'Бш', 'Жм', 'Иш', 'Жш']
+            }
+        };
+
+        const I18N = {
+            ru: {
+                settingsBtn: 'Настройки',
+                logoutBtn: 'Выйти',
+                adminPanelBtn: 'Админ-панель',
+                settingsTag: 'Настройки',
+                settingsTitle: 'Настройки интерфейса',
+                settingsBack: 'Назад',
+                langLabel: 'Язык сайта',
+                langRuSub: 'Русский интерфейс',
+                langKySub: 'Кыргыз интерфейси',
+                themeLabel: 'Стиль сайта (тема)',
+                themeSystemDesc: 'Авто-тема системы',
+                themeLightDesc: 'Яркий дневной вид',
+                themeDarkDesc: 'Контрастный ночной вид',
+                authBadge: '⚡ Быстрый старт',
+                authHeading: 'Вход или регистрация',
+                authSubheading: 'Войдите в аккаунт или создайте новый, чтобы открыть прайс-лист и оформить заказ.',
+                tabLogin: 'Вход',
+                tabRegister: 'Регистрация',
+                loginIdLabel: 'Логин (номер телефона или имя)',
+                loginIdPlaceholder: 'Введите номер или имя',
+                loginPassLabel: 'Пароль',
+                loginPassPlaceholder: 'Введите пароль',
+                loginSubmit: 'Войти в аккаунт',
+                regNameLabel: 'Имя',
+                regNamePlaceholder: 'Ваше имя',
+                regPhoneLabel: 'Номер телефона (логин)',
+                regPhonePlaceholder: '05XX XXX XXX',
+                regPassLabel: 'Пароль',
+                regPassPlaceholder: 'Придумайте пароль',
+                regSubmit: 'Создать аккаунт',
+                errFillAll: 'Заполните все обязательные поля.',
+                errNotFound: 'Аккаунт не найден. Перейдите на вкладку «Регистрация».',
+                errWrongPass: 'Неверный пароль.',
+                repliesTitle: '💬 Ответы по вашему аккаунту',
+                priceTag: '⚡ ПРАЙС-ЛИСТ',
+                shopTitle: 'Выберите позиции и количество',
+                resetBtn: 'Сбросить',
+                selectedLabel: 'Выбрано:',
+                nothingSelected: 'ничего не выбрано',
+                promoLabel: 'Промокод',
+                promoPlaceholder: 'Введите промокод',
+                promoHint: 'Промокод даёт −25 сом на каждую выбранную оценку (5, 4, 3).',
+                promoApplied: 'Промокод «Ясмина» активен: скидка −{discount} сом (по −25 сом за оценку).',
+                promoInvalid: 'Такой промокод не найден.',
+                discountShort: 'скидка −{discount} сом',
+                totalLabel: 'Итого:',
+                somLabel: 'сом',
+                orderBtn: 'Заказать',
+                blankTitle: '📋 Бланк заказа',
+                blankRequiredBadge: 'Предмет, дата и «вместо...»',
+                quickPresetsLabel: 'Быстрые примеры',
+                subjectSelectLabel: 'Предмет *',
+                subjectPlaceholder: '-- Выберите предмет --',
+                dateInputLabel: 'Дата (календарь) *',
+                replaceTargetLabel: 'Вместо какой оценки / что меняем *',
+                replaceTargetPlaceholder: 'Например: Вместо 3, Вместо 4, Вместо 2 или Вместо КЖ',
+                extraDescLabel: 'Уточнение / детали заказа',
+                extraDescPlaceholder: 'Необязательно: например, за контрольную или тему...',
+                blankHint: '⚠️ Выберите предмет, дату в календаре и заполните строчку «вместо какой оценки / что меняем» — после этого откроется переход в Telegram @Vygodnooo.',
+                tgGoBtn: 'Перейти в Telegram @Vygodnooo',
+                pcsShort: 'шт.',
+                adminBadge: 'ADMIN ONLY',
+                adminPanelTitle: 'Админ-панель Vygodno_kg',
+                backToShop: 'К прайс-листу',
+                statVisits: 'Заходы',
+                statUsers: 'Аккаунты',
+                statOrders: 'Заявки',
+                statTg: 'Переходы ТГ',
+                usersListHeading: 'Аккаунты (нажмите для выбора)',
+                selectUserPrompt: 'Нажмите на аккаунт слева, чтобы открыть информацию, заявки, выдать права администратора и ответить прямо на сайте.',
+                inspOrdersTitle: 'Заявки аккаунта',
+                noOrders: 'Заявок пока нет',
+                replyInputLabel: 'Ответить пользователю на сайте',
+                replyPlaceholder: 'Напишите ответ...',
+                sendReplyBtn: 'Ответить',
+                replySent: 'Ответ отправлен и отобразится у пользователя.',
+                grantAdminBtn: 'Выдать права админа',
+                revokeAdminBtn: 'Снять права админа',
+                roleAdmin: 'АДМИН',
+                roleUser: 'ПОЛЬЗОВАТЕЛЬ',
+                allOrdersHeading: 'Все заявки',
+                tgMsgHeader: 'Заявка Vygodno_kg',
+                tgMsgUser: 'Пользователь',
+                tgMsgSubject: 'Предмет',
+                tgMsgDate: 'Дата',
+                tgMsgReplace: 'Вместо',
+                tgMsgDesc: 'Детали',
+                tgMsgTotal: 'Итого'
+            },
+            ky: {
+                settingsBtn: 'Жөндөөлөр',
+                logoutBtn: 'Чыгуу',
+                adminPanelBtn: 'Админ-панель',
+                settingsTag: 'Жөндөөлөр',
+                settingsTitle: 'Интерфейс жөндөөлөрү',
+                settingsBack: 'Артка',
+                langLabel: 'Сайттын тили',
+                langRuSub: 'Орус тилиндеги интерфейс',
+                langKySub: 'Кыргыз тилиндеги интерфейс',
+                themeLabel: 'Сайттын стили (тема)',
+                themeSystemDesc: 'Түзмөктүн темасы',
+                themeLightDesc: 'Жарык күндүзгү вид',
+                themeDarkDesc: 'Контрасттуу түнкү вид',
+                authBadge: '⚡ Ыкчам баштоо',
+                authHeading: 'Кирүү же катталуу',
+                authSubheading: 'Баалар тизмесин ачуу жана буйрутма берүү үчүн аккаунтка кириңиз же жаңысын түзүңүз.',
+                tabLogin: 'Кирүү',
+                tabRegister: 'Катталуу',
+                loginIdLabel: 'Логин (телефон номери же аты)',
+                loginIdPlaceholder: 'Номерди же атты жазыңыз',
+                loginPassLabel: 'Сыр сөз',
+                loginPassPlaceholder: 'Сыр сөздү жазыңыз',
+                loginSubmit: 'Аккаунтка кирүү',
+                regNameLabel: 'Атыңыз',
+                regNamePlaceholder: 'Атыңызды жазыңыз',
+                regPhoneLabel: 'Телефон номери (логин)',
+                regPhonePlaceholder: '05XX XXX XXX',
+                regPassLabel: 'Сыр сөз',
+                regPassPlaceholder: 'Сыр сөз ойлоп табыңыз',
+                regSubmit: 'Аккаунт түзүү',
+                errFillAll: 'Бардык милдеттүү талааларды толтуруңуз.',
+                errNotFound: 'Аккаунт табылган жок. «Катталуу» бөлүмүнө өтүңүз.',
+                errWrongPass: 'Сыр сөз туура эмес.',
+                repliesTitle: '💬 Сиздин аккаунтка келген жооптор',
+                priceTag: '⚡ БААЛАР ТИЗМЕСИ',
+                shopTitle: 'Кызматтарды жана санын тандаңыз',
+                resetBtn: 'Тазалоо',
+                selectedLabel: 'Тандалды:',
+                nothingSelected: 'эч нерсе тандалган жок',
+                promoLabel: 'Промокод',
+                promoPlaceholder: 'Промокодду жазыңыз',
+                promoHint: 'Промокод тандалган ар бир баага (5, 4, 3) −25 сом арзандатуу берет.',
+                promoApplied: '«Ясмина» промокоду иштеп жатат: −{discount} сом арзандатуу (ар бир баага −25 сом).',
+                promoInvalid: 'Мындай промокод табылган жок.',
+                discountShort: 'арзандатуу −{discount} сом',
+                totalLabel: 'Жыйынтыгы:',
+                somLabel: 'сом',
+                orderBtn: 'Буйрутма берүү',
+                blankTitle: '📋 Буйрутма бланкы',
+                blankRequiredBadge: 'Сабак, күнү жана «ордуна...»',
+                quickPresetsLabel: 'Тез үлгүлөр',
+                subjectSelectLabel: 'Сабак *',
+                subjectPlaceholder: '-- Сабакты тандаңыз --',
+                dateInputLabel: 'Күнү (календарь) *',
+                replaceTargetLabel: 'Кайсы баанын ордуна / эмне өзгөрөт *',
+                replaceTargetPlaceholder: 'Мисалы: 3 баанын ордуна, 4 баанын ордуна же КЖ ордуна',
+                extraDescLabel: 'Кошумча маалымат / тактоо',
+                extraDescPlaceholder: 'Милдеттүү эмес: текшерүү иш же тема...',
+                blankHint: '⚠️ Сабакты, календардан күндү тандап жана «кайсы баанын ордуна» сабын толтуруңуз — андан кийин Telegram @Vygodnooo шилтемеси ачылат.',
+                tgGoBtn: 'Telegram @Vygodnooo өтүү',
+                pcsShort: 'дана',
+                adminBadge: 'ADMIN ONLY',
+                adminPanelTitle: 'Vygodno_kg Админ-панели',
+                backToShop: 'Бааларга кайтуу',
+                statVisits: 'Кирүүлөр',
+                statUsers: 'Аккаунттар',
+                statOrders: 'Буйрутмалар',
+                statTg: 'ТГ өтүүлөр',
+                usersListHeading: 'Аккаунттар (тандоо үчүн басыңыз)',
+                selectUserPrompt: 'Маалыматты көрүү, буйрутмаларды текшерүү, админ укугун берүү жана сайттан түз жооп жазуу үчүн сол жактан аккаунтту тандаңыз.',
+                inspOrdersTitle: 'Аккаунттун буйрутмалары',
+                noOrders: 'Азырынча буйрутма жок',
+                replyInputLabel: 'Сайттан түз жооп жазуу',
+                replyPlaceholder: 'Колдонуучуга жооп жазыңыз...',
+                sendReplyBtn: 'Жооп берүү',
+                replySent: 'Жооп жөнөтүлдү.',
+                grantAdminBtn: 'Админ укугун берүү',
+                revokeAdminBtn: 'Админ укугун алуу',
+                roleAdmin: 'АДМИН',
+                roleUser: 'КОЛДОНУУЧУ',
+                allOrdersHeading: 'Бардык буйрутмалар',
+                tgMsgHeader: 'Vygodno_kg буйрутмасы',
+                tgMsgUser: 'Колдонуучу',
+                tgMsgSubject: 'Сабак',
+                tgMsgDate: 'Күнү',
+                tgMsgReplace: 'Ордуна',
+                tgMsgDesc: 'Тактоо',
+                tgMsgTotal: 'Жыйынтыгы'
+            }
+        };
+
+        // =========================================================================
+        // СОСТОЯНИЕ ПРИЛОЖЕНИЯ (С ЗАШИТЫМ АККАУНТОМ АДМИНИСТРАТОРА)
+        // =========================================================================
+        function createDefaultAppState() {
+            return {
+                currentUserId: null,
+                selectedAdminUserId: null,
+                activeView: 'auth', // 'auth' | 'shop' | 'admin' | 'settings'
+                previousViewBeforeSettings: 'auth',
+                quantities: {
+                    grade5: 0,
+                    grade4: 0,
+                    grade3: 0,
+                    delGrade: 0,
+                    delKJ: 0
+                },
+                promoCode: '',
+                blankVisible: false,
+                blankSubjectId: '',
+                blankDate: '',
+                blankReplace: '',
+                blankDesc: '',
+                visitsCount: 0,
+                tgTransitionsCount: 0,
+                users: [
+                    {
+                        id: 'admin-baielbek-0509575040',
+                        name: ADMIN_DEFAULT_NAME,
+                        login: ADMIN_LOGIN,
+                        password: ADMIN_PASS,
+                        role: 'admin',
+                        lastLoginAt: new Date().toLocaleString('ru-RU')
+                    }
+                ],
+                orders: [],
+                replies: []
+            };
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+                if (!raw) return createDefaultAppState();
+                const parsed = JSON.parse(raw);
+                const def = createDefaultAppState();
+                const mergedUsers = Array.isArray(parsed.users) && parsed.users.length > 0
+                    ? parsed.users
+                    : def.users;
+
+                // Гарантируем наличие зашитого аккаунта администратора 0509575040 / 123fill321
+                const hasBuiltinAdmin = mergedUsers.some(
+                    u => u.login === ADMIN_LOGIN && u.password === ADMIN_PASS
+                );
+                if (!hasBuiltinAdmin) {
+                    mergedUsers.unshift(def.users[0]);
+                }
+
+                return {
+                    ...def,
+                    ...parsed,
+                    users: mergedUsers,
+                    quantities: { ...def.quantities, ...(parsed.quantities || {}) },
+                    orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+                    replies: Array.isArray(parsed.replies) ? parsed.replies : []
+                };
+            } catch (_) {
+                return createDefaultAppState();
+            }
+        }
+
+        function getSystemPrefersDark() {
+            return typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        function loadSavedThemePreference() {
+            const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (saved === 'dark' || saved === 'light' || saved === 'system') {
+                return saved;
+            }
+            return 'system';
+        }
+
+        let state = loadSavedState();
+        let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) === 'ky' ? 'ky' : 'ru';
+        let themePreference = loadSavedThemePreference(); // 'system' | 'light' | 'dark'
+
+        // Текущий отображаемый месяц календаря (год и месяц 0..11)
+        const nowInitial = new Date();
+        let calendarViewYear = nowInitial.getFullYear();
+        let calendarViewMonth = nowInitial.getMonth();
+
+        // Учитываем заход на сайт в счётчике посещений
+        state.visitsCount = (Number(state.visitsCount) || 0) + 1;
+        saveAppState();
+
+        // Планировщик перерисовки через requestAnimationFrame для плавного отклика без лишних перерисовок за кадр
+        let renderRafId = null;
+        function scheduleUIUpdate(renderFn) {
+            if (renderRafId !== null) {
+                cancelAnimationFrame(renderRafId);
+            }
+            renderRafId = requestAnimationFrame(() => {
+                renderRafId = null;
+                try {
+                    renderFn();
+                } catch (err) {
+                    console.error('Ошибка обновления интерфейса:', err);
+                }
+            });
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(state));
+            } catch (_) {}
+        }
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+        }
+
+        // Безопасная установка textContent, чтобы отсутствие элемента не роняло инициализацию
+        function setTextById(id, value) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = value;
+            }
+        }
+
+        function setPlaceholderById(id, value) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.placeholder = value;
+            }
+        }
+
+        function getCurrentUser() {
+            if (!state.currentUserId) return null;
+            return state.users.find(u => u.id === state.currentUserId) || null;
+        }
+
+        function isCurrentUserAdmin() {
+            const user = getCurrentUser();
+            return Boolean(user && user.role === 'admin');
+        }
+
+        function normalizeLogin(val) {
+            return (val || '').trim().toLowerCase();
+        }
+
+        function nowStamp() {
+            return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatIsoDate(year, monthIndex, day) {
+            const m = String(monthIndex + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function getTodayIsoDate() {
+            const dt = new Date();
+            return formatIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
+
+        // Переключатель видимости пароля (кнопка-«глазик»)
+        function togglePasswordVisibility(inputId, btnId) {
+            const inputEl = document.getElementById(inputId);
+            const btnEl = document.getElementById(btnId);
+            const eyeOpen = document.getElementById(`${btnId}-eye`);
+            const eyeOff = document.getElementById(`${btnId}-eye-off`);
+            if (!inputEl || !btnEl) return;
+
+            const showNow = inputEl.type === 'password';
+            inputEl.type = showNow ? 'text' : 'password';
+            btnEl.setAttribute('aria-pressed', String(showNow));
+
+            if (eyeOpen && eyeOff) {
+                eyeOpen.classList.toggle('hidden', showNow);
+                eyeOff.classList.toggle('hidden', !showNow);
+            }
+        }
+
+        function resetPasswordInputsToHidden() {
+            ['loginPassInput', 'regPassInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.type = 'password';
+            });
+            ['toggleLoginPassBtn', 'toggleRegPassBtn'].forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                const eyeOpen = document.getElementById(`${btnId}-eye`);
+                const eyeOff = document.getElementById(`${btnId}-eye-off`);
+                if (btn) btn.setAttribute('aria-pressed', 'false');
+                if (eyeOpen) eyeOpen.classList.remove('hidden');
+                if (eyeOff) eyeOff.classList.add('hidden');
+            });
+        }
+
+        // =========================================================================
+        // НАСТРОЙКИ ЯЗЫКА И ТЕМЫ (С ПОДДЕРЖКОЙ СИСТЕМНОЙ ТЕМЫ УСТРОЙСТВА)
+        // =========================================================================
+        function getResolvedDarkMode() {
+            if (themePreference === 'dark') return true;
+            if (themePreference === 'light') return false;
+            return getSystemPrefersDark();
+        }
+
+        function setThemePreference(mode) {
+            if (mode !== 'system' && mode !== 'light' && mode !== 'dark') {
+                mode = 'system';
+            }
+            themePreference = mode;
+            try {
+                localStorage.setItem(STORAGE_KEYS.THEME, themePreference);
+            } catch (_) {}
+            applyThemeDOM();
+            updateSettingsButtonsVisual();
+        }
+
+        function applyThemeDOM() {
+            const root = document.documentElement;
+            if (getResolvedDarkMode()) {
+                root.classList.add('dark');
+            } else {
+                root.classList.remove('dark');
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'ky' ? 'ky' : 'ru';
+            try {
+                localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
+            } catch (_) {}
+            scheduleUIUpdate(() => {
+                applyLanguageDOM();
+                updateSettingsButtonsVisual();
+                renderPriceCatalog();
+                renderBlankControls();
+                updateOrderSummary();
+                syncTelegramOrderLink();
+                renderUserRepliesBox();
+                if (isCurrentUserAdmin()) {
+                    renderAdminPanel();
+                }
+            });
+        }
+
+        function applyLanguageDOM() {
+            document.documentElement.lang = currentLang === 'ky' ? 'ky' : 'ru';
+
+            setTextById('settingsBtnLabel', t('settingsBtn'));
+            setTextById('logoutBtn', t('logoutBtn'));
+            setTextById('adminPanelBtn', t('adminPanelBtn'));
+
+            setTextById('settingsTag', t('settingsTag'));
+            setTextById('settingsTitle', t('settingsTitle'));
+            setTextById('settingsBackBtn', t('settingsBack'));
+            setTextById('langLabel', t('langLabel'));
+            setTextById('langActiveBadge', currentLang.toUpperCase());
+            setTextById('langRuSub', t('langRuSub'));
+            setTextById('langKySub', t('langKySub'));
+            setTextById('themeLabel', t('themeLabel'));
+            setTextById('themeSystemDesc', t('themeSystemDesc'));
+            setTextById('themeLightDesc', t('themeLightDesc'));
+            setTextById('themeDarkDesc', t('themeDarkDesc'));
+
+            setTextById('authBadge', t('authBadge'));
+            setTextById('authHeading', t('authHeading'));
+            setTextById('authSubheading', t('authSubheading'));
+            setTextById('tabLoginBtn', t('tabLogin'));
+            setTextById('tabRegisterBtn', t('tabRegister'));
+            setTextById('loginIdLabel', t('loginIdLabel'));
+            setPlaceholderById('loginIdInput', t('loginIdPlaceholder'));
+            setTextById('loginPassLabel', t('loginPassLabel'));
+            setPlaceholderById('loginPassInput', t('loginPassPlaceholder'));
+            setTextById('loginSubmitBtn', t('loginSubmit'));
+
+            setTextById('regNameLabel', t('regNameLabel'));
+            setPlaceholderById('regNameInput', t('regNamePlaceholder'));
+            setTextById('regPhoneLabel', t('regPhoneLabel'));
+            setPlaceholderById('regPhoneInput', t('regPhonePlaceholder'));
+            setTextById('regPassLabel', t('regPassLabel'));
+            setPlaceholderById('regPassInput', t('regPassPlaceholder'));
+            setTextById('regSubmitBtn', t('regSubmit'));
+
+            setTextById('repliesTitle', t('repliesTitle'));
+            setTextById('priceTag', t('priceTag'));
+            setTextById('shopTitle', t('shopTitle'));
+            setTextById('resetQtyBtn', t('resetBtn'));
+            setTextById('selectedLabel', t('selectedLabel'));
+            setTextById('promoInputLabel', t('promoLabel'));
+            setPlaceholderById('promoCodeInput', t('promoPlaceholder'));
+            setTextById('totalLabel', t('totalLabel'));
+            setTextById('somLabel', t('somLabel'));
+            setTextById('orderActionBtn', t('orderBtn'));
+
+            setTextById('blankTitle', t('blankTitle'));
+            setTextById('blankRequiredBadge', t('blankRequiredBadge'));
+            setTextById('quickPresetsLabel', t('quickPresetsLabel'));
+            setTextById('subjectSelectLabel', t('subjectSelectLabel'));
+            setTextById('dateInputLabel', t('dateInputLabel'));
+            setTextById('replaceTargetLabel', t('replaceTargetLabel'));
+            setPlaceholderById('replaceTargetInput', t('replaceTargetPlaceholder'));
+            setTextById('extraDescLabel', t('extraDescLabel'));
+            setPlaceholderById('orderDescriptionInput', t('extraDescPlaceholder'));
+            setTextById('blankRequiredHint', t('blankHint'));
+            setTextById('tgGoLabel', t('tgGoBtn'));
+
+            setTextById('adminBadge', t('adminBadge'));
+            setTextById('adminPanelTitle', t('adminPanelTitle'));
+            setTextById('backToShopFromAdminBtn', t('backToShop'));
+            setTextById('statVisitsLabel', t('statVisits'));
+            setTextById('statUsersLabel', t('statUsers'));
+            setTextById('statOrdersLabel', t('statOrders'));
+            setTextById('statTgLabel', t('statTg'));
+            setTextById('usersListHeading', t('usersListHeading'));
+            setTextById('selectUserPrompt', t('selectUserPrompt'));
+            setTextById('inspOrdersTitle', t('inspOrdersTitle'));
+            setTextById('replyInputLabel', t('replyInputLabel'));
+            setPlaceholderById('adminReplyInput', t('replyPlaceholder'));
+            setTextById('sendReplyBtn', t('sendReplyBtn'));
+            setTextById('allOrdersHeading', t('allOrdersHeading'));
+        }
+
+        function updateSettingsButtonsVisual() {
+            const activeClass = 'border-fuchsia-600 dark:border-amber-400 bg-fuchsia-50/90 dark:bg-amber-400/15 text-slate-950 dark:text-white shadow-sm';
+            const idleClass = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700';
+
+            const btnRu = document.getElementById('langBtnRu');
+            const btnKy = document.getElementById('langBtnKy');
+            if (btnRu && btnKy) {
+                btnRu.className = `tactile-btn px-3.5 py-3 rounded-xl border-2 text-left transition ${currentLang === 'ru' ? activeClass : idleClass}`;
+                btnKy.className = `tactile-btn px-3.5 py-3 rounded-xl border-2 text-left transition ${currentLang === 'ky' ? activeClass : idleClass}`;
+            }
+
+            const themeBadge = document.getElementById('themeActiveBadge');
+            if (themeBadge) {
+                const mapBadge = { system: 'AUTO', light: 'LIGHT', dark: 'DARK' };
+                themeBadge.textContent = mapBadge[themePreference] || 'AUTO';
+            }
+
+            const modes = ['system', 'light', 'dark'];
+            const ids = ['themeBtnSystem', 'themeBtnLight', 'themeBtnDark'];
+            modes.forEach((mode, idx) => {
+                const el = document.getElementById(ids[idx]);
+                if (el) {
+                    el.className = `tactile-btn p-3.5 rounded-2xl border-2 text-left transition ${themePreference === mode ? activeClass : idleClass}`;
+                }
+            });
+        }
+
+        if (typeof window.matchMedia === 'function') {
+            const sysThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const handleSysThemeChange = () => {
+                if (themePreference === 'system') {
+                    applyThemeDOM();
+                }
+            };
+            if (typeof sysThemeQuery.addEventListener === 'function') {
+                sysThemeQuery.addEventListener('change', handleSysThemeChange);
+            } else if (typeof sysThemeQuery.addListener === 'function') {
+                sysThemeQuery.addListener(handleSysThemeChange);
+            }
+        }
+
+        // =========================================================================
+        // НАВИГАЦИЯ И ВИДИМОСТЬ ЭКРАНОВ
+        // =========================================================================
+        function renderScreenVisibility() {
+            const user = getCurrentUser();
+            const topUserControls = document.getElementById('topUserControls');
+            const chipEl = document.getElementById('currentUserChip');
+            const adminBtn = document.getElementById('adminPanelBtn');
+
+            if (user) {
+                topUserControls.classList.remove('hidden');
+                topUserControls.classList.add('flex');
+                chipEl.textContent = user.name;
+                if (user.role === 'admin') {
+                    adminBtn.classList.remove('hidden');
+                } else {
+                    adminBtn.classList.add('hidden');
+                    if (state.activeView === 'admin') {
+                        state.activeView = 'shop';
+                    }
+                }
+            } else {
+                topUserControls.classList.add('hidden');
+                topUserControls.classList.remove('flex');
+                adminBtn.classList.add('hidden');
+                if (state.activeView === 'shop' || state.activeView === 'admin') {
+                    state.activeView = 'auth';
+                }
+            }
+
+            if (state.activeView !== 'auth' && state.activeView !== 'shop' && state.activeView !== 'admin' && state.activeView !== 'settings') {
+                state.activeView = user ? 'shop' : 'auth';
+            }
+
+            document.getElementById('settingsScreen').classList.toggle('hidden', state.activeView !== 'settings');
+            document.getElementById('authScreen').classList.toggle('hidden', state.activeView !== 'auth');
+            document.getElementById('shopScreen').classList.toggle('hidden', state.activeView !== 'shop');
+            document.getElementById('adminScreen').classList.toggle('hidden', state.activeView !== 'admin');
+
+            if (state.activeView === 'shop') {
+                renderPriceCatalog();
+                renderBlankControls();
+                updateOrderSummary();
+                syncTelegramOrderLink();
+                renderUserRepliesBox();
+                document.getElementById('orderBlankSection').classList.toggle('hidden', !state.blankVisible);
+            } else if (state.activeView === 'admin' && isCurrentUserAdmin()) {
+                renderAdminPanel();
+            }
+        }
+
+        function toggleSettingsView() {
+            if (state.activeView === 'settings') {
+                const fallback = getCurrentUser() ? 'shop' : 'auth';
+                state.activeView = state.previousViewBeforeSettings || fallback;
+                if (state.activeView === 'admin' && !isCurrentUserAdmin()) {
+                    state.activeView = fallback;
+                }
+            } else {
+                state.previousViewBeforeSettings = state.activeView;
+                state.activeView = 'settings';
+            }
+            saveAppState();
+            renderScreenVisibility();
+        }
+
+        function openMainShop() {
+            const user = getCurrentUser();
+            state.activeView = user ? 'shop' : 'auth';
+            saveAppState();
+            renderScreenVisibility();
+        }
+
+        function toggleAdminView() {
+            if (!isCurrentUserAdmin()) return;
+            state.activeView = state.activeView === 'admin' ? 'shop' : 'admin';
+            saveAppState();
+            renderScreenVisibility();
+        }
+
+        // =========================================================================
+        // ВХОД И РЕГИСТРАЦИЯ
+        // =========================================================================
+        function switchAuthTab(tab) {
+            const isLogin = tab !== 'register';
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+            hideAuthAlert();
+
+            const loginBtn = document.getElementById('tabLoginBtn');
+            const regBtn = document.getElementById('tabRegisterBtn');
+
+            if (isLogin) {
+                loginBtn.className = 'tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs';
+                regBtn.className = 'tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400';
+            } else {
+                regBtn.className = 'tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-black bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs';
+                loginBtn.className = 'tactile-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400';
+            }
+        }
+
+        function showAuthAlert(msg) {
+            const el = document.getElementById('authAlert');
+            el.textContent = msg;
+            el.className = 'mb-4 p-3.5 rounded-2xl text-xs font-bold border bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200';
+            el.classList.remove('hidden');
+        }
+
+        function hideAuthAlert() {
+            const el = document.getElementById('authAlert');
+            el.classList.add('hidden');
+            el.textContent = '';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            hideAuthAlert();
+
+            const rawLogin = document.getElementById('loginIdInput').value.trim();
+            const pass = document.getElementById('loginPassInput').value;
+
+            if (!rawLogin || !pass) {
+                showAuthAlert(t('errFillAll'));
+                return;
+            }
+
+            const norm = normalizeLogin(rawLogin);
+            const matched = state.users.find(
+                u => normalizeLogin(u.login) === norm || normalizeLogin(u.name) === norm
+            );
+
+            if (!matched) {
+                showAuthAlert(t('errNotFound'));
+                return;
+            }
+
+            if (matched.password !== pass) {
+                showAuthAlert(t('errWrongPass'));
+                return;
+            }
+
+            if (matched.login === ADMIN_LOGIN && matched.password === ADMIN_PASS) {
+                matched.role = 'admin';
+            }
+
+            matched.lastLoginAt = new Date().toLocaleString('ru-RU');
+            state.currentUserId = matched.id;
+            state.selectedAdminUserId = matched.id;
+            state.activeView = matched.role === 'admin' ? 'admin' : 'shop';
+
+            document.getElementById('loginPassInput').value = '';
+            resetPasswordInputsToHidden();
+            saveAppState();
+            renderScreenVisibility();
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            hideAuthAlert();
+
+            const name = document.getElementById('regNameInput').value.trim();
+            const phone = document.getElementById('regPhoneInput').value.trim();
+            const pass = document.getElementById('regPassInput').value;
+
+            if (!name || !phone || !pass) {
+                showAuthAlert(t('errFillAll'));
+                return;
+            }
+
+            const isBuiltInAdminMatch = phone === ADMIN_LOGIN && pass === ADMIN_PASS;
+            const normPhone = normalizeLogin(phone);
+            const existing = state.users.find(u => normalizeLogin(u.login) === normPhone);
+
+            if (existing) {
+                existing.name = name;
+                existing.password = pass;
+                if (isBuiltInAdminMatch) existing.role = 'admin';
+                existing.lastLoginAt = new Date().toLocaleString('ru-RU');
+                state.currentUserId = existing.id;
+                state.selectedAdminUserId = existing.id;
+                state.activeView = existing.role === 'admin' ? 'admin' : 'shop';
+            } else {
+                const newUser = {
+                    id: 'usr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    login: phone,
+                    password: pass,
+                    role: isBuiltInAdminMatch ? 'admin' : 'user',
+                    lastLoginAt: new Date().toLocaleString('ru-RU')
+                };
+                state.users.unshift(newUser);
+                state.currentUserId = newUser.id;
+                state.selectedAdminUserId = newUser.id;
+                state.activeView = newUser.role === 'admin' ? 'admin' : 'shop';
+            }
+
+            document.getElementById('regPassInput').value = '';
+            resetPasswordInputsToHidden();
+            saveAppState();
+            renderScreenVisibility();
+        });
+
+        function logoutUser() {
+            state.currentUserId = null;
+            state.activeView = 'auth';
+            resetPasswordInputsToHidden();
+            saveAppState();
+            renderScreenVisibility();
+        }
+
+        // =========================================================================
+        // ПРАЙС-ЛИСТ, СЧЁТЧИКИ КОЛИЧЕСТВА И ПРОМОКОД «ЯСМИНА»
+        // =========================================================================
+        function isPromoCodeYasminaActive() {
+            return normalizeLogin(state.promoCode) === PROMO_CODE_YASMINA;
+        }
+
+        function getChosenPositions() {
+            return PRICE_CATALOG
+                .map(item => {
+                    const qty = state.quantities[item.id] || 0;
+                    const label = currentLang === 'ky' ? item.ky : item.ru;
+                    return {
+                        ...item,
+                        qty,
+                        label,
+                        subtotal: qty * item.price
+                    };
+                })
+                .filter(row => row.qty > 0);
+        }
+
+        function renderPriceCatalog() {
+            const gridEl = document.getElementById('priceItemsGrid');
+            const promoActive = isPromoCodeYasminaActive();
+
+            gridEl.innerHTML = PRICE_CATALOG.map(item => {
+                const qty = state.quantities[item.id] || 0;
+                const label = currentLang === 'ky' ? item.ky : item.ru;
+                const hasGradeDiscount = promoActive && GRADE_ITEM_IDS.has(item.id);
+                const discountedUnitPrice = hasGradeDiscount
+                    ? Math.max(0, item.price - PROMO_DISCOUNT_PER_GRADE)
+                    : item.price;
+
+                const priceHtml = hasGradeDiscount
+                    ? `<span class="line-through text-xs text-slate-400 mr-1.5">${item.price}</span><span class="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400">${discountedUnitPrice} ${escapeHtml(t('somLabel'))}</span>`
+                    : `<span class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-100">${item.price} ${escapeHtml(t('somLabel'))}</span>`;
+
+                return `
+                    <div class="pop-card p-4 rounded-2xl border-2 flex items-center justify-between gap-3 ${qty > 0
+                        ? 'border-fuchsia-500 bg-fuchsia-50/50 dark:bg-fuchsia-500/10'
+                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br ${item.accent} text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
+                                ${escapeHtml(item.badge)}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm sm:text-base truncate">${escapeHtml(label)}</div>
+                                <div class="mt-0.5">${priceHtml}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="adjustQuantity('${item.id}', -1)" ${qty === 0 ? 'disabled' : ''}
+                                    aria-label="Уменьшить количество"
+                                    class="tactile-btn w-9 h-9 rounded-xl font-black text-base bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center">
+                                −
+                            </button>
+                            <span class="w-7 text-center font-black text-sm sm:text-base">${qty}</span>
+                            <button type="button" onclick="adjustQuantity('${item.id}', 1)"
+                                    aria-label="Увеличить количество"
+                                    class="tactile-btn w-9 h-9 rounded-xl font-black text-base bg-slate-900 hover:bg-slate-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-slate-950 flex items-center justify-center">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetAllQuantities() {
+            PRICE_CATALOG.forEach(item => {
+                state.quantities[item.id] = 0;
+            });
+            state.blankVisible = false;
+            state.blankSubjectId = '';
+            state.blankDate = '';
+            state.blankReplace = '';
+            state.blankDesc = '';
+
+            const subjEl = document.getElementById('subjectSelect');
+            const repEl = document.getElementById('replaceTargetInput');
+            const descEl = document.getElementById('orderDescriptionInput');
+            if (subjEl) subjEl.value = '';
+            if (repEl) repEl.value = '';
+            if (descEl) descEl.value = '';
+
+            document.getElementById('orderBlankSection').classList.add('hidden');
+            document.getElementById('telegramReadyBlock').classList.add('hidden');
+
+            saveAppState();
+            renderPriceCatalog();
+            renderCustomCalendar();
+            updateOrderSummary();
+            syncTelegramOrderLink();
+        }
+
+        function adjustQuantity(itemId, delta) {
+            const current = state.quantities[itemId] || 0;
+            state.quantities[itemId] = Math.max(0, current + delta);
+            saveAppState();
+            scheduleUIUpdate(() => {
+                renderPriceCatalog();
+                updateOrderSummary();
+                if (state.blankVisible) {
+                    syncTelegramOrderLink();
+                }
+            });
+        }
+
+        function calculateOrderTotals(chosenPositions) {
+            const rawTotal = chosenPositions.reduce((sum, row) => sum + row.subtotal, 0);
+            const isPromoValid = isPromoCodeYasminaActive();
+            let discount = 0;
+
+            if (isPromoValid) {
+                discount = chosenPositions.reduce((sum, row) => {
+                    if (!GRADE_ITEM_IDS.has(row.id)) return sum;
+                    const maxRowDiscount = row.qty * row.price;
+                    const rowDiscount = Math.min(maxRowDiscount, row.qty * PROMO_DISCOUNT_PER_GRADE);
+                    return sum + rowDiscount;
+                }, 0);
+            }
+
+            const finalTotal = Math.max(0, rawTotal - discount);
+            return { rawTotal, discount, finalTotal, isPromoValid };
+        }
+
+        function handlePromoCodeInput() {
+            const inputEl = document.getElementById('promoCodeInput');
+            state.promoCode = inputEl ? inputEl.value : '';
+            saveAppState();
+            updateOrderSummary();
+            if (state.blankVisible) {
+                syncTelegramOrderLink();
+            }
+        }
+
+        function clearPromoCode() {
+            state.promoCode = '';
+            const inputEl = document.getElementById('promoCodeInput');
+            if (inputEl) inputEl.value = '';
+            saveAppState();
+            updateOrderSummary();
+            if (state.blankVisible) {
+                syncTelegramOrderLink();
+            }
+        }
+
+        function renderPromoStatus(discount, isPromoValid) {
+            const inputEl = document.getElementById('promoCodeInput');
+            const clearBtn = document.getElementById('promoClearBtn');
+            const statusEl = document.getElementById('promoStatusText');
+            if (!inputEl || !clearBtn || !statusEl) return;
+
+            const trimmed = (state.promoCode || '').trim();
+            if (inputEl.value !== (state.promoCode || '')) {
+                inputEl.value = state.promoCode || '';
+            }
+
+            clearBtn.classList.toggle('hidden', !trimmed);
+
+            if (!trimmed) {
+                statusEl.textContent = t('promoHint');
+                statusEl.className = 'mt-2 text-xs font-bold text-slate-500 dark:text-slate-400';
+                return;
+            }
+
+            if (isPromoValid) {
+                statusEl.textContent = t('promoApplied').replace('{discount}', String(discount));
+                statusEl.className = 'mt-2 text-xs font-black text-emerald-700 dark:text-emerald-300';
+            } else {
+                statusEl.textContent = t('promoInvalid');
+                statusEl.className = 'mt-2 text-xs font-bold text-rose-600 dark:text-rose-400';
+            }
+        }
+
+        function updateOrderSummary() {
+            const chosen = getChosenPositions();
+            const { discount, finalTotal, isPromoValid } = calculateOrderTotals(chosen);
+
+            document.getElementById('totalAmountValue').textContent = finalTotal;
+
+            const discountBadge = document.getElementById('discountSummaryBadge');
+            if (discount > 0) {
+                discountBadge.textContent = t('discountShort').replace('{discount}', String(discount));
+                discountBadge.classList.remove('hidden');
+            } else {
+                discountBadge.classList.add('hidden');
+            }
+
+            renderPromoStatus(discount, isPromoValid);
+
+            const summaryEl = document.getElementById('selectedSummaryText');
+            if (chosen.length === 0) {
+                summaryEl.textContent = t('nothingSelected');
+            } else {
+                summaryEl.textContent = chosen.map(c => `${c.label} × ${c.qty}`).join(', ');
+            }
+
+            document.getElementById('orderActionBtn').disabled = chosen.length === 0;
+        }
+
+        function renderBlankControls() {
+            // 1. Быстрые чипсы-примеры
+            const presetsEl = document.getElementById('quickPresetsContainer');
+            presetsEl.innerHTML = QUICK_PRESETS.map((preset, idx) => {
+                const label = currentLang === 'ky' ? preset.ky : preset.ru;
+                return `
+                    <button type="button" onclick="applyQuickPreset(${idx})"
+                            class="tactile-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-fuchsia-300 dark:border-fuchsia-500/40 bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-500/15 dark:hover:bg-fuchsia-500/25 dark:text-fuchsia-200">
+                        ⚡ ${escapeHtml(label)}
+                    </button>
+                `;
+            }).join('');
+
+            // 2. Список всех школьных предметов
+            const selectEl = document.getElementById('subjectSelect');
+            const prevVal = state.blankSubjectId || selectEl.value || '';
+            const optionsHtml = [
+                `<option value="">${escapeHtml(t('subjectPlaceholder'))}</option>`,
+                ...SCHOOL_SUBJECTS.map(subj => {
+                    const text = currentLang === 'ky' ? subj.ky : subj.ru;
+                    return `<option value="${escapeHtml(subj.id)}">${escapeHtml(text)}</option>`;
+                })
+            ].join('');
+            selectEl.innerHTML = optionsHtml;
+            selectEl.value = prevVal;
+
+            // 3. Быстрые чипсы для строчки «Вместо какой оценки / что меняем»
+            const replaceChipsEl = document.getElementById('replaceChipsContainer');
+            replaceChipsEl.innerHTML = REPLACE_CHIPS.map((chip, idx) => {
+                const label = currentLang === 'ky' ? chip.ky : chip.ru;
+                return `
+                    <button type="button" onclick="applyReplaceChip(${idx})"
+                            class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+                        ${escapeHtml(label)}
+                    </button>
+                `;
+            }).join('');
+
+            // 4. Восстановление даты в календаре, замены и необязательного уточнения
+            if (state.blankDate) {
+                const parts = state.blankDate.split('-').map(Number);
+                if (parts.length === 3 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+                    calendarViewYear = parts[0];
+                    calendarViewMonth = parts[1] - 1;
+                }
+            }
+            renderCustomCalendar();
+
+            const replaceInput = document.getElementById('replaceTargetInput');
+            replaceInput.value = state.blankReplace || '';
+
+            const descInput = document.getElementById('orderDescriptionInput');
+            descInput.value = state.blankDesc || '';
+        }
+
+        function shiftCalendarMonth(deltaMonth) {
+            const shifted = new Date(calendarViewYear, calendarViewMonth + deltaMonth, 1);
+            calendarViewYear = shifted.getFullYear();
+            calendarViewMonth = shifted.getMonth();
+            renderCustomCalendar();
+        }
+
+        function selectCalendarDate(isoDate) {
+            state.blankDate = isoDate;
+            saveAppState();
+            renderCustomCalendar();
+            syncTelegramOrderLink();
+        }
+
+        function renderCustomCalendar() {
+            const meta = CALENDAR_META[currentLang] || CALENDAR_META.ru;
+            const titleEl = document.getElementById('calendarMonthYearTitle');
+            const weekdaysEl = document.getElementById('calendarWeekdaysRow');
+            const daysGridEl = document.getElementById('calendarDaysGrid');
+            const pillEl = document.getElementById('selectedDatePill');
+
+            titleEl.textContent = `${meta.months[calendarViewMonth]} ${calendarViewYear}`;
+            pillEl.textContent = state.blankDate || '—';
+
+            weekdaysEl.innerHTML = meta.weekdays.map(wd => `
+                <div class="py-1 text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                    ${escapeHtml(wd)}
+                </div>
+            `).join('');
+
+            // Первый день месяца (приводим к понедельнику: Пн=0 ... Вс=6)
+            const firstWeekdayMon = (new Date(calendarViewYear, calendarViewMonth, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
+            const todayIso = getTodayIsoDate();
+
+            const cells = [];
+            for (let i = 0; i < firstWeekdayMon; i++) {
+                cells.push(`<div class="h-9 rounded-xl"></div>`);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = formatIsoDate(calendarViewYear, calendarViewMonth, day);
+                const isSelected = state.blankDate === iso;
+                const isToday = todayIso === iso;
+
+                let dayClass = 'bg-white/85 dark:bg-slate-900/75 text-slate-800 dark:text-slate-200 border border-transparent hover:border-fuchsia-400 hover:bg-fuchsia-50/70 dark:hover:bg-fuchsia-500/15';
+                if (isSelected) {
+                    dayClass = 'bg-gradient-to-br from-fuchsia-600 via-rose-500 to-amber-400 text-white font-black shadow-md scale-[1.03]';
+                } else if (isToday) {
+                    dayClass = 'bg-amber-100/90 dark:bg-amber-400/20 text-slate-950 dark:text-amber-200 font-black border-2 border-amber-400';
+                }
+
+                cells.push(`
+                    <button type="button" onclick="selectCalendarDate('${iso}')"
+                            aria-pressed="${String(isSelected)}"
+                            class="tactile-btn h-9 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center transition ${dayClass}">
+                        ${day}
+                    </button>
+                `);
+            }
+
+            daysGridEl.innerHTML = cells.join('');
+        }
+
+        function applyQuickPreset(index) {
+            const preset = QUICK_PRESETS[index];
+            if (!preset) return;
+
+            // Обновляем количества по примеру
+            PRICE_CATALOG.forEach(item => {
+                state.quantities[item.id] = (preset.quantities && preset.quantities[item.id]) || 0;
+            });
+
+            state.blankSubjectId = preset.subjectId;
+            if (!state.blankDate) {
+                state.blankDate = getTodayIsoDate();
+            }
+            const dtParts = state.blankDate.split('-').map(Number);
+            if (dtParts.length === 3) {
+                calendarViewYear = dtParts[0];
+                calendarViewMonth = dtParts[1] - 1;
+            }
+
+            state.blankReplace = currentLang === 'ky' ? preset.replaceKy : preset.replaceRu;
+            state.blankDesc = currentLang === 'ky' ? preset.descKy : preset.descRu;
+            state.blankVisible = true;
+
+            document.getElementById('orderBlankSection').classList.remove('hidden');
+            document.getElementById('subjectSelect').value = state.blankSubjectId;
+            document.getElementById('replaceTargetInput').value = state.blankReplace;
+            document.getElementById('orderDescriptionInput').value = state.blankDesc;
+
+            saveAppState();
+            renderPriceCatalog();
+            renderCustomCalendar();
+            updateOrderSummary();
+            syncTelegramOrderLink();
+        }
+
+        function applyReplaceChip(index) {
+            const chip = REPLACE_CHIPS[index];
+            if (!chip) return;
+            const val = currentLang === 'ky' ? chip.ky : chip.ru;
+            state.blankReplace = val;
+            document.getElementById('replaceTargetInput').value = val;
+            saveAppState();
+            syncTelegramOrderLink();
+        }
+
+        function openOrderBlankStep() {
+            const chosen = getChosenPositions();
+            if (chosen.length === 0) return;
+
+            state.blankVisible = true;
+            if (!state.blankDate) {
+                state.blankDate = getTodayIsoDate();
+                const nowDt = new Date();
+                calendarViewYear = nowDt.getFullYear();
+                calendarViewMonth = nowDt.getMonth();
+            }
+            saveAppState();
+
+            const blankSec = document.getElementById('orderBlankSection');
+            blankSec.classList.remove('hidden');
+            renderCustomCalendar();
+            syncTelegramOrderLink();
+            blankSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function getSelectedSubjectLabel() {
+            const subjectId = document.getElementById('subjectSelect').value;
+            const found = SCHOOL_SUBJECTS.find(s => s.id === subjectId);
+            if (!found) return '';
+            return currentLang === 'ky' ? found.ky : found.ru;
+        }
+
+        function syncTelegramOrderLink() {
+            const subjectId = document.getElementById('subjectSelect').value.trim();
+            const dateVal = (state.blankDate || '').trim();
+            const replaceVal = document.getElementById('replaceTargetInput').value.trim();
+            const descVal = document.getElementById('orderDescriptionInput').value.trim();
+
+            state.blankSubjectId = subjectId;
+            state.blankDate = dateVal;
+            state.blankReplace = replaceVal;
+            state.blankDesc = descVal;
+            saveAppState();
+
+            const readyBlock = document.getElementById('telegramReadyBlock');
+            const hintEl = document.getElementById('blankRequiredHint');
+            const linkEl = document.getElementById('telegramGoLink');
+
+            // Обязательные поля: предмет, выбранная дата и строчка «вместо какой оценки / что меняем»; уточнение — необязательно
+            const isComplete = Boolean(subjectId && dateVal && replaceVal);
+            if (!isComplete) {
+                readyBlock.classList.add('hidden');
+                hintEl.classList.remove('hidden');
+                linkEl.href = TG_BASE_URL;
+                return;
+            }
+
+            const user = getCurrentUser();
+            const chosen = getChosenPositions();
+            const { discount, finalTotal, isPromoValid } = calculateOrderTotals(chosen);
+            const subjectLabel = getSelectedSubjectLabel();
+
+            const itemsLines = chosen.length > 0
+                ? chosen.map(c => {
+                    const rowDisc = (isPromoValid && GRADE_ITEM_IDS.has(c.id))
+                        ? Math.min(c.subtotal, c.qty * PROMO_DISCOUNT_PER_GRADE)
+                        : 0;
+                    const rowFinal = c.subtotal - rowDisc;
+                    return `• ${c.label} — ${c.qty} ${t('pcsShort')} (${rowFinal} ${t('somLabel')})`;
+                }).join('\n')
+                : '-';
+
+            const promoLine = discount > 0
+                ? `${t('promoLabel')}: Ясмина (−${discount} ${t('somLabel')})`
+                : '';
+
+            const payloadText = [
+                t('tgMsgHeader'),
+                user ? `${t('tgMsgUser')}: ${user.name}` : '',
+                itemsLines,
+                promoLine,
+                `${t('tgMsgSubject')}: ${subjectLabel}`,
+                `${t('tgMsgDate')}: ${dateVal}`,
+                `${t('tgMsgReplace')}: ${replaceVal}`,
+                descVal ? `${t('tgMsgDesc')}: ${descVal}` : '',
+                `${t('tgMsgTotal')}: ${finalTotal} ${t('somLabel')}`
+            ].filter(Boolean).join('\n');
+
+            linkEl.href = `${TG_BASE_URL}?text=${encodeURIComponent(payloadText)}`;
+            hintEl.classList.add('hidden');
+            readyBlock.classList.remove('hidden');
+        }
+
+        function handleTelegramOrderSubmit() {
+            const subjectId = document.getElementById('subjectSelect').value.trim();
+            const dateVal = (state.blankDate || '').trim();
+            const replaceVal = document.getElementById('replaceTargetInput').value.trim();
+            const descVal = document.getElementById('orderDescriptionInput').value.trim();
+
+            if (!subjectId || !dateVal || !replaceVal) return;
+
+            const user = getCurrentUser();
+            const chosen = getChosenPositions();
+            const { discount, finalTotal } = calculateOrderTotals(chosen);
+            const subjectLabel = getSelectedSubjectLabel();
+
+            state.tgTransitionsCount += 1;
+            state.orders.unshift({
+                id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                userId: user ? user.id : null,
+                userName: user ? user.name : 'Гость',
+                userLogin: user ? user.login : '',
+                summary: chosen.map(c => `${c.label} ×${c.qty}`).join(', '),
+                promoCode: discount > 0 ? 'Ясмина' : '',
+                discount,
+                subject: subjectLabel,
+                date: dateVal,
+                replaceTarget: replaceVal,
+                total: finalTotal,
+                description: descVal,
+                time: nowStamp()
+            });
+
+            saveAppState();
+            if (isCurrentUserAdmin()) {
+                renderAdminPanel();
+            }
+        }
+
+        // =========================================================================
+        // ОТВЕТЫ АДМИНИСТРАТОРА В КАБИНЕТЕ ПОЛЬЗОВАТЕЛЯ
+        // =========================================================================
+        function renderUserRepliesBox() {
+            const user = getCurrentUser();
+            const box = document.getElementById('userRepliesBox');
+            if (!user) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const myReplies = state.replies.filter(r => r.toUserId === user.id);
+            if (myReplies.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            document.getElementById('repliesCountBadge').textContent = myReplies.length;
+            document.getElementById('userRepliesList').innerHTML = myReplies.map(r => `
+                <div class="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-emerald-300/70 dark:border-emerald-700/60">
+                    <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+                        <span class="font-black text-emerald-700 dark:text-emerald-300">${escapeHtml(r.fromName)}</span>
+                        <span>${escapeHtml(r.time)}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(r.text)}</div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // ЗАКРЫТАЯ АДМИН-ПАНЕЛЬ
+        // =========================================================================
+        function renderAdminPanel() {
+            if (!isCurrentUserAdmin()) return;
+
+            document.getElementById('statVisitsCount').textContent = state.visitsCount;
+            document.getElementById('statUsersCount').textContent = state.users.length;
+            document.getElementById('statOrdersCount').textContent = state.orders.length;
+            document.getElementById('statTgCount').textContent = state.tgTransitionsCount;
+
+            const usersListEl = document.getElementById('adminUsersList');
+            usersListEl.innerHTML = state.users.map(u => {
+                const isSelected = state.selectedAdminUserId === u.id;
+                const roleBadge = u.role === 'admin'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-violet-600 text-white">${escapeHtml(t('roleAdmin'))}</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(t('roleUser'))}</span>`;
+
+                return `
+                    <button type="button" onclick="selectAdminUser('${u.id}')"
+                            class="tactile-btn w-full p-3.5 rounded-2xl border-2 text-left transition ${isSelected
+                                ? 'border-violet-600 bg-violet-50 dark:bg-violet-500/15'
+                                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 hover:border-violet-400'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-sm truncate">${escapeHtml(u.name)}</span>
+                            ${roleBadge}
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">${escapeHtml(u.login)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            renderSelectedUserInspector();
+            renderAllOrdersList();
+        }
+
+        function selectAdminUser(userId) {
+            state.selectedAdminUserId = userId;
+            document.getElementById('replySentNotice').classList.add('hidden');
+            saveAppState();
+            renderAdminPanel();
+        }
+
+        function renderSelectedUserInspector() {
+            const promptEl = document.getElementById('selectUserPrompt');
+            const contentEl = document.getElementById('inspectorContent');
+            const user = state.users.find(u => u.id === state.selectedAdminUserId);
+
+            if (!user) {
+                promptEl.classList.remove('hidden');
+                contentEl.classList.add('hidden');
+                return;
+            }
+
+            promptEl.classList.add('hidden');
+            contentEl.classList.remove('hidden');
+
+            document.getElementById('inspUserName').textContent = user.name;
+            document.getElementById('inspUserLogin').textContent = `${user.login} • ${user.lastLoginAt || ''}`;
+
+            const roleBadge = document.getElementById('inspUserRoleBadge');
+            const roleBtn = document.getElementById('toggleAdminRoleBtn');
+            const isBuiltinSuperAdmin = user.login === ADMIN_LOGIN && user.password === ADMIN_PASS;
+
+            if (user.role === 'admin') {
+                roleBadge.textContent = t('roleAdmin');
+                roleBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-violet-600 text-white';
+                roleBtn.textContent = t('revokeAdminBtn');
+                roleBtn.disabled = isBuiltinSuperAdmin;
+                roleBtn.className = `tactile-btn px-3 py-2 rounded-xl text-xs font-black ${isBuiltinSuperAdmin
+                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                    : 'bg-rose-100 hover:bg-rose-200 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200'}`;
+            } else {
+                roleBadge.textContent = t('roleUser');
+                roleBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                roleBtn.textContent = t('grantAdminBtn');
+                roleBtn.disabled = false;
+                roleBtn.className = 'tactile-btn px-3 py-2 rounded-xl text-xs font-black bg-amber-300 hover:bg-amber-200 text-slate-950';
+            }
+
+            const userOrders = state.orders.filter(o => o.userId === user.id);
+            const ordersContainer = document.getElementById('inspOrdersList');
+            if (userOrders.length === 0) {
+                ordersContainer.innerHTML = `<div class="text-xs text-slate-400">${escapeHtml(t('noOrders'))}</div>`;
+            } else {
+                ordersContainer.innerHTML = userOrders.map(o => `
+                    <div class="p-3 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-extrabold">${escapeHtml(o.summary)} • ${o.total} ${escapeHtml(t('somLabel'))}${o.discount ? ` (${escapeHtml(t('promoLabel'))}: ${escapeHtml(o.promoCode || 'Ясмина')} −${o.discount})` : ''}</span>
+                            <span class="text-slate-400 shrink-0">${escapeHtml(o.time)}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            ${escapeHtml(o.subject || '')} • ${escapeHtml(o.date || '')} • ${escapeHtml(o.replaceTarget || '')}
+                        </div>
+                        ${o.description ? `<div class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(o.description)}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            const userReplies = state.replies.filter(r => r.toUserId === user.id);
+            document.getElementById('inspRepliesHistory').innerHTML = userReplies.map(r => `
+                <div class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300/60 text-xs flex items-center justify-between gap-2">
+                    <span class="font-semibold text-emerald-950 dark:text-emerald-200">${escapeHtml(r.text)}</span>
+                    <span class="text-emerald-700/70 dark:text-emerald-400/70 shrink-0">${escapeHtml(r.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleSelectedUserAdminRole() {
+            if (!isCurrentUserAdmin()) return;
+            const user = state.users.find(u => u.id === state.selectedAdminUserId);
+            if (!user) return;
+            if (user.login === ADMIN_LOGIN && user.password === ADMIN_PASS) return;
+
+            user.role = user.role === 'admin' ? 'user' : 'admin';
+            if (user.id === state.currentUserId && user.role !== 'admin') {
+                state.activeView = 'shop';
+            }
+
+            saveAppState();
+            renderScreenVisibility();
+        }
+
+        document.getElementById('adminReplyForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!isCurrentUserAdmin()) return;
+
+            const targetUser = state.users.find(u => u.id === state.selectedAdminUserId);
+            const inputEl = document.getElementById('adminReplyInput');
+            const text = inputEl.value.trim();
+            if (!targetUser || !text) return;
+
+            const adminActor = getCurrentUser();
+            state.replies.unshift({
+                id: 'rep-' + Date.now(),
+                toUserId: targetUser.id,
+                fromName: adminActor ? adminActor.name : ADMIN_DEFAULT_NAME,
+                text,
+                time: nowStamp()
+            });
+
+            inputEl.value = '';
+            saveAppState();
+
+            const notice = document.getElementById('replySentNotice');
+            notice.textContent = t('replySent');
+            notice.classList.remove('hidden');
+
+            renderSelectedUserInspector();
+            renderUserRepliesBox();
+        });
+
+        function renderAllOrdersList() {
+            const container = document.getElementById('adminAllOrdersList');
+            if (state.orders.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400">${escapeHtml(t('noOrders'))}</div>`;
+                return;
+            }
+
+            container.innerHTML = state.orders.map(o => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <button type="button" onclick="selectAdminUser('${escapeHtml(o.userId || '')}')"
+                                class="font-black text-violet-600 dark:text-amber-400 hover:underline text-left">
+                            ${escapeHtml(o.userName)} (${escapeHtml(o.userLogin)})
+                        </button>
+                        <span class="font-extrabold">${escapeHtml(o.summary)} • ${o.total} ${escapeHtml(t('somLabel'))}${o.discount ? ` (${escapeHtml(t('promoLabel'))}: ${escapeHtml(o.promoCode || 'Ясмина')} −${o.discount})` : ''} • ${escapeHtml(o.time)}</span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        ${escapeHtml(o.subject || '')} • ${escapeHtml(o.date || '')} • ${escapeHtml(o.replaceTarget || '')}
+                    </div>
+                    ${o.description ? `<div class="text-xs sm:text-sm text-slate-800 dark:text-slate-200">${escapeHtml(o.description)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Синхронизация настроек и данных при изменениях в других вкладках браузера
+        window.addEventListener('storage', function (e) {
+            if (!e) return;
+            if (e.key === STORAGE_KEYS.LANG) {
+                currentLang = e.newValue === 'ky' ? 'ky' : 'ru';
+                setLanguage(currentLang);
+            } else if (e.key === STORAGE_KEYS.THEME) {
+                themePreference = loadSavedThemePreference();
+                applyThemeDOM();
+                updateSettingsButtonsVisual();
+            } else if (e.key === STORAGE_KEYS.STATE && e.newValue) {
+                state = loadSavedState();
+                scheduleUIUpdate(() => {
+                    renderScreenVisibility();
+                    if (isCurrentUserAdmin()) {
+                        renderAdminPanel();
+                    }
+                });
+            }
+        });
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // =========================================================================
+        // ИНИЦИАЛИЗАЦИЯ
+        // =========================================================================
+        try {
+            applyThemeDOM();
+            applyLanguageDOM();
+            updateSettingsButtonsVisual();
+            renderScreenVisibility();
+        } catch (err) {
+            console.error('Ошибка инициализации Vygodno_kg:', err);
+        }
+    </script>
+</body>
+</html>
